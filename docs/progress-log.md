@@ -500,3 +500,12 @@ Times are the PC's local time (ABT).
 - 11-28 11:30-11:40 Console check clk1 (the owner's word): the clock floor on the console. Asked under Horizon-OC's
   profile: "stays at", nothing switched; asked over it: raised, pulled back three times, then left to Horizon-OC.
   The card restored (settings and saves as before). 1.0.2 ready, not released.
+- 11-28 12:40-12:50 Released **v1.0.2** (the owner's word): `main` = 3a0388d, tag v1.0.2, the GitHub release (Latest),
+  the installer page at version 1.0.2 (checked live); the private installer at 0.1.14 with the new NRO.
+- 11-28 13:15 1.0.2 installed on the console (the owner's word): `MPayne2-nx.nro` = b3d08272, read back; settings and
+  saves untouched.
+- 11-28 23:30 - 11-29 00:15 Posting the NRO declined (it is the game's code). Instead, one command builds it:
+  `build_nro.bat` / `build_nro.ps1` (tools checked, the disc extracted and its XBE checked, recompiled, built with
+  deko3d, the SD folder laid out), the third-party trees in git (a clone could not build before), `BUILD.md` step by
+  step with the reason. A fresh clone built it in 4 minutes. Its code is byte-identical to the 1.0.2 release build's,
+  except the build ID. Committed locally, not published.

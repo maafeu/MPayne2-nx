@@ -1734,3 +1734,67 @@ The fixes (1.0.2):
     manager holding it`; 1576-1583 MHz for the rest of the run, nothing switched again; `Exit (0)`.
   - The card afterwards: the owner's settings (c3d3c6e6) and the inert script (fd3005cd) put back and read back, the
     three saves and `Max2Options.cfg` untouched (dates unchanged); logs mp2_068-069.
+
+## Release 1.0.2 (2026-11-28; the user: "Yes, publish 1.0.2")
+
+- Published as before: one parentless-history commit on `publish` with master's tree (3a0388d, "MPayne2-nx 1.0.2:
+  faster frames, clocks left to clock managers, clearer builds"), pushed to `main`; the changes checked first for user
+  paths, the address of the console and e-mail (none). Annotated tag **v1.0.2** on 3a0388d.
+- GitHub release "MPayne2-nx 1.0.2", Latest, source only: what is new (guest_align, the clock floor, no quiet OpenGL
+  build, the build named in the log, where a crash's log is), how to move from 1.0.0 or 1.0.1, the deko3d package in
+  the build steps. https://github.com/maafeu/MPayne2-nx/releases/tag/v1.0.2
+- The installer page redeployed by its workflow (run 6, 24 s): https://maafeu.github.io/MPayne2-nx/ shows "version
+  1.0.2" and its settings file matches the manifest's SHA-256 (d2ec2848...), checked in the browser.
+- The private installer (`MPayne2-nx-installer`, not published): its release now carries the 1.0.2 NRO (b3d08272) and
+  settings, manifest 0.1.14.
+- **The console** (the owner: "Yes, install it", 12:14 console time, the console idle on Home): `MPayne2-nx.nro`
+  replaced by the 1.0.2 NRO (b3d08272, read back byte for byte); the owner's settings (`MPayne2-nx.toml`, 2525 bytes)
+  and saves untouched. `MPayne2-nx_align.nro` (the test file, the same build since clk1) is still beside it.
+
+## One command to build it (2026-11-29; the user: "post the updated NRO file to git" → declined; then "Sure. ... a step by step procedure ... a very basic and direct reason as to why the NRO isnt directly posted")
+
+- **The NRO is not posted.** It is the game's own code, recompiled: posting it would hand out the game (the rule here
+  since the first release, and the README's) and could get the whole repository taken down. Players build it from
+  their own disc instead, now with one command.
+- **`build_nro.bat`** (a disc image dropped on it, or its path as the argument) runs **`build_nro.ps1`**, five steps:
+  1. Checks the tools: Visual Studio with the C++ workload and clang-cl (vswhere `-requires` the VC tools); devkitPro
+     with devkitA64, libnx, `Switch.cmake`, libdeko3d, msys2's cmake and make (anything missing is named, with one
+     `pacman -S --needed switch-dev deko3d cmake make` line); a real Python 3.8+ (`py -3`, `python`, `python3`, each
+     asked for `sys.executable`); the third-party trees; an accent-free path.
+  2. Extracts the disc (`tools/extract_xiso.py`) straight into `sd/switch/MPayne2-nx/game`, or copies a disc folder
+     there. A rerun with the same image skips this (`build/disc_extracted.txt`). Then it checks `default.xbe`'s SHA-256
+     against `installer/release/manifest.json` and copies it to `exemplos/mp2/assets` only when it differs.
+  3. Runs `ferramentas/recompilar.ps1` with the Visual Studio it found. The recompiler writes only changed files
+     (`WriteIfChanged`), so a rerun recompiles nothing it need not.
+  4. Runs `build_switch.sh` in devkitPro's bash with `-DPORT_RENDERER=dk`, `PYTHON_EXECUTABLE`, `JOBS` (one per 2.5 GB
+     of memory, at most one per thread) and `BUILD_DIR=build/mp2-dk`. The output is teed to `build/build_nro.log`;
+     the renderer in the cache must be `dk`.
+  5. Lays out `sd/switch/MPayne2-nx/` (the NRO, `package/MPayne2-nx.toml`, `game/`) and says how to copy it and start it.
+- **Decision: the third-party trees are in git.** A clone had no glslang, imgui, toml++, SPIRV-Cross or uam
+  (`third_party/*/` was ignored: they were copied from renut-nx's trees on this PC), so no one else could build the
+  NRO. They are now in git: 922 files, about 27 MB, each with its own licence (all permissive). Left out: glslang's
+  `Test/` (32 MB of test data), imgui's `examples/` (prebuilt `.lib` files) and `vulkan/` (the PC build's only).
+  Neither build downloads anything (`XBE_RECOMP_FETCH` stays off), so a ZIP from GitHub builds too.
+- `.gitattributes`: `*.sh` LF, because Git for Windows checks out CRLF by default and bash stops at a CR; `*.bat` as
+  stored. `build_switch.sh` now passes `PYTHON_EXECUTABLE` quoted (a path such as `C:\Program Files\Python312` has a
+  space) and uses `pwd -P`: a `PWD` inherited from Git Bash (`C:/...`) had made the kit's path `C:/Users/...`, which
+  msys2's cmake read as relative.
+- **Windows PowerShell 5.1 traps met here.** An argument holding double quotes reaches a program unescaped: the Python
+  probe's code arrived broken, and the bash command line carries none. A one-element array inside `@(...)` flattens
+  into its string. `$var:` in a string reads as a scope (`${var}:` instead). VsDevCmd.bat prints
+  "'vswhere.exe' is not recognized" unless the Installer folder is on the PATH.
+- **The test:** a fresh clone with `core.autocrlf=true` (a player's default), the redump ISO.
+  - Steps 1 to 5 passed in **4 minutes** (12 jobs on 32 threads, 31 GB). The extracted `game/` is identical, file for
+    file, to the reference extraction.
+  - The NRO's loaded segments are byte-identical to the 1.0.2 release build's (the ELF behind b3d08272), except the
+    20-byte GNU build ID. That ID hashes the debug sections, which hold the folder paths. The NRO is 19 KB smaller
+    because a clone has no `icon.jpg` and gets the default icon.
+  - A rerun skipped the extraction, recompiled nothing and finished in under a minute.
+  - Not run here: `build_nro.bat` itself. This environment refuses to run any `.bat`, even one holding only
+    `echo ok`, so the `.ps1` was run with the `.bat`'s command line. The `.bat` is one line that passes its
+    arguments on.
+  - No emulator run either: 6.7 GB of commit memory was free with the user's programs open, under the runner's 8 GB.
+    The segments' identity with the console-tested build stands in for it.
+- **`BUILD.md`:** why there is no NRO, what you need, the tools, the source, the build, the card, playing, updating,
+  the options, troubleshooting and the steps by hand. The README and the installer's NRO step point to it.
+- Not published yet: that waits for the owner's word.

@@ -1,7 +1,10 @@
 # third_party
 
-Not in git (`.gitignore`): local copies of the trees the kit's builds use. The kit's own instructions fetch them from
-GitHub; this port copies them from renut-nx's tree on the build PC instead (no downloads):
+The trees the Switch build and the recompiler use are in git (since 2026-11-28), so a clone builds the NRO with no
+other download (`build_nro.bat`, `BUILD.md`). Each keeps its own licence file. Left out (`.gitignore`): glslang's
+`Test/` (32 MB of test data), imgui's `examples/` (prebuilt `.lib` files) and `vulkan/`, which only the PC build uses
+(its import library is made on the build PC: the table says how). They were copied from renut-nx's trees on the
+build PC (the kit's own instructions fetch them from GitHub):
 
 | Folder | Copied from | Version | Licence |
 | --- | --- | --- | --- |

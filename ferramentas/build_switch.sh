@@ -8,6 +8,8 @@
 #   TARGET=host_check   so o host e o runtime, sem o codigo recompilado: acha erros de compilacao rapido
 #   BUILD_DIR=...       pasta do build (padrao build/<nome da pasta do jogo>)
 #   CMAKE_EXTRA=...     opcoes a mais para o cmake (MPayne2-nx: -DPORT_RENDERER=soft|nvk)
+#   PYTHON_EXECUTABLE=  MPayne2-nx: the Windows Python (a /c/... path; it may hold spaces), for glslang's configure and
+#                       tools/patch_gcs.py (build_nro.ps1 sets it)
 #
 # MPayne2-nx: sem ninja no msys2 (instalar seria um download), usa o make do msys2 ("Unix Makefiles"). O caminho do kit
 # pode ter espacos ("Max Payne 2"): tudo vai entre aspas.
@@ -15,8 +17,10 @@
 # Saida: build/<jogo>/<PORT_NAME>.nro e o .elf (que ferramentas/endereco_crash.sh le).
 set -euo pipefail
 if [ $# -lt 1 ]; then echo "uso: $0 <pasta do jogo>"; exit 1; fi
-KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-GAME="$(cd "$1" && pwd)"
+# MPayne2-nx: pwd -P, the folders as this shell sees them: a PWD inherited from another shell (Git Bash's, C:/...) is
+# not a path here
+KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+GAME="$(cd "$1" && pwd -P)"
 export DEVKITPRO="${DEVKITPRO:-/opt/devkitpro}"
 export PATH="$DEVKITPRO/tools/bin:$DEVKITPRO/devkitA64/bin:$PATH"
 BUILD="${BUILD_DIR:-$KIT/build/$(basename "$GAME")}"
@@ -24,7 +28,8 @@ if command -v ninja >/dev/null 2>&1; then GEN=Ninja; else GEN="Unix Makefiles"; 
 cmake -S "$KIT/host-switch" -B "$BUILD" -G "$GEN" \
     -DPORT_GAME_DIR="$GAME" \
     -DCMAKE_TOOLCHAIN_FILE="$DEVKITPRO/cmake/Switch.cmake" \
-    -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 ${CMAKE_EXTRA:-}
+    -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+    ${PYTHON_EXECUTABLE:+"-DPYTHON_EXECUTABLE=$PYTHON_EXECUTABLE"} ${CMAKE_EXTRA:-}
 # MPayne2-nx: host-switch/CMakeLists.txt turns GCC's dependency files off for make (CMAKE_DEPENDS_USE_COMPILER, their
 # C:/ paths broke glslang's rules); CMake 4.5 still makes each object depend on its target's compiler_depend.ts
 # stamp without writing it. Empty stamps: CMake's own scanner (depend.make) tracks the headers.
@@ -42,7 +47,8 @@ else
 fi
 # MPayne2-nx: the GCS/SME system-register reads of GCC 16's libgcc, which Ryujinx's JIT cannot translate (never run on
 # the console): tools/patch_gcs.py rewrites them in the ELF and the NRO
-PY="$(command -v python3 || command -v python || true)"
+PY="${PYTHON_EXECUTABLE:-}"
+[ -z "$PY" ] && PY="$(command -v python3 || command -v python || true)"
 [ -z "$PY" ] && PY="$(ls /c/Users/*/AppData/Local/Python/*/python.exe /c/Users/*/AppData/Local/Programs/Python/*/python.exe 2>/dev/null | head -1 || true)"
 [ -z "$PY" ] && PY="/c/Users/$USERNAME/AppData/Local/Microsoft/WindowsApps/python.exe"
 if [ -z "${TARGET:-}" ]; then

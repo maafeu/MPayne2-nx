@@ -6,8 +6,11 @@ build/
 sd/
 analise/
 ferramentas/recompilador/build/
-# local copies of the third-party trees (third_party/README.md says where each comes from)
-third_party/*/
+# third_party: the Switch build's trees are in git (third_party/README.md); left out: glslang's test data, imgui's
+# examples (prebuilt .lib files) and the PC build's Vulkan headers and import library (made on the build PC)
+third_party/glslang/Test/
+third_party/imgui/examples/
+third_party/vulkan/
 nvk/
 *.iso
 *.xbe

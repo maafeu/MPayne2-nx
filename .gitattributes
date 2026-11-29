@@ -1,0 +1,4 @@
+# the shell scripts run in devkitPro's bash, which stops at a CR: LF whatever core.autocrlf says
+*.sh text eol=lf
+# batch files as stored (CRLF): no conversion either way
+*.bat -text

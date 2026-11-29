@@ -22,7 +22,12 @@ for the host.
 See [docs/MP2-notes.md](docs/MP2-notes.md) for every decision, fix and measurement, and
 [docs/progress-log.md](docs/progress-log.md) for the history.
 
-**Building:** `ferramentas/recompilar.ps1 exemplos/mp2` makes the C++ from your own `default.xbe`; then
+**Building for the Switch, the easy way:** [BUILD.md](BUILD.md), step by step. Install three free tools (Visual
+Studio Build Tools, devkitPro, Python), then drop your disc image on `build_nro.bat`. It checks your disc, builds the
+NRO and lays out the SD card folder. There is no NRO to download: it contains the game's own code, so each player
+builds it from their own disc ([BUILD.md](BUILD.md#why-isnt-the-nro-posted-here) says why).
+
+**Building by hand:** `ferramentas/recompilar.ps1 exemplos/mp2` makes the C++ from your own `default.xbe`; then
 `ferramentas\build_pc.bat exemplos\mp2` for the PC, and in devkitPro's msys2
 `CMAKE_EXTRA='-DPORT_RENDERER=dk -DPYTHON_EXECUTABLE=<python.exe>' ./ferramentas/build_switch.sh exemplos/mp2` for the
 Switch NRO; it needs devkitPro's `deko3d` package (`dkp-pacman -S deko3d`), and without it the configure stops rather

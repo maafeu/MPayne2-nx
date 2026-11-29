@@ -18,7 +18,7 @@
     "dlc": "",
     "settings": "The port writes its settings file, <code>MPayne2-nx.toml</code>, at its first start; this package carries the default one.",
     "footer": "Max Payne is a trademark of its owners. This is an unofficial fan port; not affiliated with or endorsed by the game's publishers, Microsoft or Nintendo.",
-    "nro": "Your own build of the port, <code>MPayne2-nx.nro</code>, made from the source at <a href=\"https://github.com/maafeu/MPayne2-nx\">github.com/maafeu/MPayne2-nx</a> (the deko3d build: <code>-DPORT_RENDERER=dk</code>). This page does not include it: it holds the game's recompiled code, which only your own copy of the game should make.",
+    "nro": "Your own build of the port, <code>MPayne2-nx.nro</code>, made from the source at <a href=\"https://github.com/maafeu/MPayne2-nx\">github.com/maafeu/MPayne2-nx</a>: <a href=\"https://github.com/maafeu/MPayne2-nx/blob/main/BUILD.md\">BUILD.md</a> says how, step by step (one script, <code>build_nro.bat</code>, builds it from your disc and lays out the whole SD card folder, so this page is optional). This page does not include it: it holds the game's recompiled code, which only your own copy of the game should make.",
     "launch": "Start it from <strong>hbmenu</strong> while holding <strong>R</strong> on an installed game (title mode: the game needs all the console's memory). The console settings that hold 60 fps everywhere, an optional Horizon-OC profile, are in <a href=\"https://github.com/maafeu/MPayne2-nx/blob/main/package/TESTING.md\">TESTING.md</a>."
   }
 }
