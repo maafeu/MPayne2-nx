@@ -59,6 +59,18 @@ const HidSixAxisSensorHandle* g_sensor = nullptr;  // the drift and gravity are 
 float g_carry_x = 0, g_carry_y = 0;
 int g_logged = 0;
 
+// MPayne2-nx (2026-12-13, the user: "i dont think inverting in gyro x or y works"): the log shows the gyro at work.
+// Every kReportTime seconds the gyro turned the view, one line: the controller's turn as the sensor read it (before the
+// inversion) and what the view got (after it), with the inversion then. A turn one way gives view counts of one sign
+// with an invert off and of the other with it on. At most kMaxReports lines a run; held still gives none
+constexpr float kReportTime = 2.0f;
+constexpr int kMaxReports = 60;
+float g_last_yaw = 0, g_last_pitch = 0;  // Take's last turn, degrees, before the inversion
+float g_rep_yaw = 0, g_rep_pitch = 0, g_rep_x = 0, g_rep_y = 0;
+std::chrono::steady_clock::time_point g_rep_start;
+bool g_rep_open = false;
+int g_reports = 0;
+
 std::filesystem::path File() { return app::ExeDir() / "gyro.toml"; }
 
 void Load() {
@@ -76,6 +88,9 @@ void Load() {
         g_assist = std::min<uint32_t>(t["aim_assist"].value_or(uint32_t(g_assist)), kAssists - 1);
     } catch (...) {
     }
+    LOGI("gyro: %s, sensitivity %.1f, vertical %.0f%%, axis %u, steadiness %.1f, drift fix %s, invert x %s y %s",
+         kNames[g_mode % kModes], g_sensitivity, g_vertical * 100.0f, g_axis, g_steady, g_drift ? "on" : "off",
+         g_invert_x ? "on" : "off", g_invert_y ? "on" : "off");
 }
 
 void Save() {
@@ -200,10 +215,35 @@ bool Take(float& dx, float& dy) {
     }
     // a pause (the game not asking, a menu): no turn piled up
     if (wall <= 0 || wall > 0.25f || (!yaw && !pitch)) return false;
+    g_last_yaw = yaw;
+    g_last_pitch = pitch;
     float k = g_sensitivity / kDegreesPerCount;
     dx = (g_invert_x ? -yaw : yaw) * k;  // the console's up is the accelerometer's minus: a turn left reads negative
     dy = (g_invert_y ? pitch : -pitch) * k * g_vertical;
     return true;
+}
+
+// a turn that reached the view, x and y in view counts (right and down positive), for the log's line
+void Report(float x, float y) {
+    if (g_reports >= kMaxReports) return;
+    auto now = std::chrono::steady_clock::now();
+    if (!g_rep_open) {
+        g_rep_open = true;
+        g_rep_start = now;
+        g_rep_yaw = g_rep_pitch = g_rep_x = g_rep_y = 0;
+    }
+    g_rep_yaw += g_last_yaw;
+    g_rep_pitch += g_last_pitch;
+    g_rep_x += x;
+    g_rep_y += y;
+    float secs = std::chrono::duration<float>(now - g_rep_start).count();
+    if (secs < kReportTime) return;
+    g_rep_open = false;
+    if (std::fabs(g_rep_yaw) < 5.0f && std::fabs(g_rep_pitch) < 5.0f) return;  // held still
+    g_reports++;
+    LOGI("gyro: %.1f s: sensor yaw %+.0f pitch %+.0f deg -> view x %+.0f y %+.0f counts (invert x %s y %s)%s", secs,
+         g_rep_yaw, g_rep_pitch, g_rep_x, g_rep_y, g_invert_x ? "on" : "off", g_invert_y ? "on" : "off",
+         g_reports == kMaxReports ? "; the last such line this run" : "");
 }
 
 // the gyro turns the view now: always, or while the mode's trigger is held
@@ -259,6 +299,8 @@ void SetInvert(bool x, bool y) {
     if (!g_loaded) Load();
     g_invert_x = x;
     g_invert_y = y;
+    g_rep_open = false;  // the log's next line under the new setting alone
+    LOGI("gyro: invert x %s y %s", x ? "on" : "off", y ? "on" : "off");
     Save();
 }
 
@@ -361,6 +403,7 @@ bool TakeMouse(float& dx, float& dy) {
         g_carry_x = g_carry_y = 0;
         return false;
     }
+    Report(x, y);
     g_carry_x += x;
     g_carry_y += y;
     float ix = std::trunc(g_carry_x), iy = std::trunc(g_carry_y);

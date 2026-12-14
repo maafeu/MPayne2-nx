@@ -1,0 +1,27 @@
+# input_script.txt for the Switch build (Ryujinx timing), 2026-12-13: the options panel's GYRO INVERT X and Y rows reach
+# host-switch/gyro.cpp. The films skipped and the title passed, then Minus + R3 opens the panel on the main menu; R goes
+# to the CONTROLLER page, DOWN enters the rows at GYROSCOPE and six more reach GYRO INVERT X. RIGHT turns it on, then
+# GYRO INVERT Y on and off, and GYRO INVERT X off again, so the settings end as they began. The log must show four
+# "gyro: invert x .. y .." lines (on off, on on, on off, off off when both began off); Minus + R3 closes the panel.
+# Run with -Capture 3 for the panel in the captures.
+15 A 40
+24 A 40
+34 PLUS 40
+40.00 MINUS 25
+40.05 R3 20
+44 R 10
+47 DOWN 10
+49 DOWN 10
+51 DOWN 10
+53 DOWN 10
+55 DOWN 10
+57 DOWN 10
+59 DOWN 10
+62 RIGHT 10
+65 DOWN 10
+68 RIGHT 10
+71 RIGHT 10
+74 UP 10
+77 RIGHT 10
+82.00 MINUS 25
+82.05 R3 20

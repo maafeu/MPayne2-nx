@@ -254,8 +254,10 @@ target_link_libraries(${PORT_NAME} PRIVATE
     -Wl,--end-group)
 endif()
 
+# MPayne2-nx (2026-12-13): a test build's name in hbmenu, beside the installed one's (-DPORT_NACP_SUFFIX=" (gyro test)")
+set(PORT_NACP_SUFFIX "" CACHE STRING "added to the title hbmenu shows, for a test build")
 nx_generate_nacp(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/${PORT_NAME}.nacp
-    NAME "${PORT_TITLE}" AUTHOR "${PORT_AUTHOR}" VERSION "${PORT_VERSION}")
+    NAME "${PORT_TITLE}${PORT_NACP_SUFFIX}" AUTHOR "${PORT_AUTHOR}" VERSION "${PORT_VERSION}")
 if(EXISTS ${PORT_ICON})
     nx_create_nro(${PORT_NAME} NACP ${CMAKE_CURRENT_BINARY_DIR}/${PORT_NAME}.nacp ICON ${PORT_ICON})
 else()

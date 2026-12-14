@@ -1797,4 +1797,31 @@ The fixes (1.0.2):
     The segments' identity with the console-tested build stands in for it.
 - **`BUILD.md`:** why there is no NRO, what you need, the tools, the source, the build, the card, playing, updating,
   the options, troubleshooting and the steps by hand. The README and the installer's NRO step point to it.
-- Not published yet: that waits for the owner's word.
+- **Published** (the owner: "Yes, publish it"). The changes were checked first: no user path, e-mail or console
+  address (toml++'s `192.168.1.1` is the TOML spec's example), and no game file or binary (the largest file is
+  imgui.cpp, 0.9 MB). One parentless-history commit on `publish` with master's tree (521b705, "One command to build
+  the Switch NRO from your own disc (BUILD.md)"), pushed to `main`; no tag or release (no code change since 1.0.2).
+  The installer page redeployed by its workflow (run 7).
+
+## Gyro invert checked: it works (2026-12-13; the user: "i dont think inverting in gyro x or y works, can we verify that")
+
+- **The code:** `host-switch/gyro.cpp` `Take()` flips the turn by `g_invert_x` / `g_invert_y`; the panel's GYRO
+  INVERT X / Y rows (`menu.cpp`) call `gyro::SetInvert`, which saves `gyro.toml`; `src/game/mouse.cpp` adds the counts
+  to the player's yaw and pitch with no sign of its own. A PC harness (the real `gyro.cpp`, a fake libnx sensor) gave
+  +485 / -485 view counts for a steady turn with the invert off / on, each axis alone, and the file written each time.
+- **Logging added** (kept): the settings at load; `gyro: invert x .. y ..` on every change; and every 2 s that the
+  gyro turned the view, `sensor yaw/pitch (degrees, before the inversion) -> view x/y (counts, after it)` with the
+  inversion then. At most 60 such lines a run, none while held still. `-DPORT_NACP_SUFFIX=" (gyro test)"` names a
+  test build in hbmenu (empty by default).
+- **Ryujinx** (`tools/scripts/mp2_gyro_invert_switch.txt`, `-Toml build\emu_toml\dk_free_emu.toml`: with the console's
+  clocks set, Ryujinx stops on clkrst command 10): the four toggles logged in order, the panel showed them, `gyro.toml`
+  rewritten.
+- **The console** (the test build as `MPayne2-nx.nro`, 1.0.2 kept as `MPayne2-nx_1.0.2.nro`; the user played by hand):
+  with the inverts off, yaw +27 deg gave view x +821 and pitch +13 deg view y -403; with both on, yaw -13 gave x +386
+  and pitch +11 gave y +329, every line after agreeing. Both saved. The user: "invert x and y both flipped the view".
+  Before this, `gyro.toml` on the card was last written on 11-25, so an earlier try had not saved the setting there.
+  The user keeps the test build on the console.
+- **Still open:** the PC panel's INVERT LOOK (`Options::invert_mouse`) is saved but never read, so it does nothing.
+- **Published** (the owner: "can we update git"): checked first (no user path, e-mail or console address, no game file
+  or binary), then one commit on `publish` with master's tree, pushed to `main`. No tag or release: the game plays as
+  1.0.2, only the log has more.

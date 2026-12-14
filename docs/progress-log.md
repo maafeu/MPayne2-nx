@@ -509,3 +509,11 @@ Times are the PC's local time (ABT).
   deko3d, the SD folder laid out), the third-party trees in git (a clone could not build before), `BUILD.md` step by
   step with the reason. A fresh clone built it in 4 minutes. Its code is byte-identical to the 1.0.2 release build's,
   except the build ID. Committed locally, not published.
+- 11-29 Published (the owner's word): `main` = 521b705 (BUILD.md, build_nro.bat, third_party in git); the installer
+  page redeployed (run 7).
+- 12-13 22:20 - 12-14 00:10 Gyro invert checked (the user doubted it): the code is right (a PC harness with a fake
+  sensor), logging added for the gyro's turns and settings, a test build checked in Ryujinx and played on the console by
+  the user (the console shared with the Max Payne 3 session by message): both inverts flip the view and are saved. The
+  test build stays on the console (`MPayne2-nx.nro`; 1.0.2 kept as `MPayne2-nx_1.0.2.nro`). Committed locally.
+- 12-14 00:20 Published (the owner: "can we update git"): the gyro logging and these notes pushed to `main` as one
+  commit on `publish` with master's tree; no tag or release (the game plays as 1.0.2).
